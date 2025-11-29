@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>LegoBuilder</title>
+    <style>
+        /* --- АДАПТИВНІ ВИПРАВЛЕННЯ --- */
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Прибирає скролбар */
+            background-color: #000; /* Чорний фон, щоб не сліпило при завантаженні */
+        }
+
+        #unity-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #unity-canvas {
+            width: 100%;
+            height: 100%;
+            /* Якщо хочеш зберегти пропорції і мати чорні смуги, розкоментуй це:
+               width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 16/9; 
+            */
+            width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 9/16;
+        }
+
+        /* Простий лоадер */
+        #loading-cover {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: sans-serif;
+            z-index: 99;
+        }
+    </style>
+</head>
+<body>
+<div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading-cover">Loading...</div>
+</div>
+
+<script>
+    var canvas = document.querySelector("#unity-canvas");
+    var loadingCover = document.querySelector("#loading-cover");
+
+    // Unity змінні, які автоматично заміняться при білді
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/Build_LogoBuilder_b1.loader.js";
+    var config = {
+        dataUrl: buildUrl + "/Build_LogoBuilder_b1.data",
+        frameworkUrl: buildUrl + "/Build_LogoBuilder_b1.framework.js",
+        codeUrl: buildUrl + "/Build_LogoBuilder_b1.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "LegoBuilder",
+        productVersion: "1.0.5",
+    };
+
+    // --- FIX ДЛЯ RETINA ДИСПЛЕЇВ (MacBook) ---
+    // Обмежуємо pixelRatio, щоб не вбивати продуктивність
+    var dpr = window.devicePixelRatio || 1;
+    config.devicePixelRatio = Math.min(dpr, 2.0);
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+            // Тут можна оновлювати прогрес бар
+        }).then((unityInstance) => {
+            loadingCover.style.display = "none";
+        }).catch((message) => {
+            alert(message);
+        });
+    };
+    document.body.appendChild(script);
+</script>
+</body>
+</html>
